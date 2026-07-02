@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Servidor em C</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+<h1 class="title">Servidor em C</h1>
+
+<div class="info">
+<p><strong>Versão:</strong> 1.0</p>
+</div>
+
+<h2 id="contents">Contents</h2>
+
+<ul class="menu">
+<li><a href="#resumo">Resumo</a></li>
+
+<li><a href="#funcoes">Funções</a>
+    <ul>
+        <li><a href="#startSocket">startSocket()</a></li>
+        <li><a href="#startBind">startBind()</a></li>
+        <li><a href="#listenSocket">listenSocket()</a></li>
+        <li><a href="#receivedMessage">receivedMessage()</a></li>
+        <li><a href="#pathRequest">pathRequest()</a></li>
+    </ul>
+</li>
+
+<li><a href="#codigo">Código</a></li>
+</ul>
+
+
+<h2 id="resumo">Resumo</h2>
+
+<p>
+Este projeto surgiu como uma forma de explorar a linguagem C e experimentar
+programação de baixo nível. A proposta foi implementar um servidor HTTP
+simples do zero para entender melhor o fluxo de comunicação entre cliente
+e servidor utilizando sockets TCP.
+</p>
+
+<p>
+O servidor escuta conexões em uma porta local, recebe requisições HTTP
+vindas do navegador e interpreta o caminho solicitado. A partir disso,
+ele decide qual resposta deve ser enviada ao cliente.
+</p>
+
+<p>
+Mais do que construir um servidor completo, a ideia foi estudar como
+essas etapas funcionam internamente e colocar em prática conceitos
+básicos de rede, sockets e manipulação de requisições.
+</p>
+
+
+<h2 id="funcoes">Funções</h2>
+
+
+<h3 id="startSocket">startSocket()</h3>
+
+<p>
+A função <strong>startSocket()</strong> inicializa o sistema de rede
+utilizando a API WinSock disponível no Windows. Esse processo é
+necessário antes de qualquer operação de rede ser realizada.
+</p>
+
+<p>
+Após a inicialização da biblioteca, a função cria um socket TCP que
+será utilizado pelo servidor para aceitar conexões vindas de clientes
+como navegadores ou ferramentas de linha de comando.
+</p>
+
+
+<h3 id="startBind">startBind()</h3>
+
+<p>
+A função <strong>startBind()</strong> associa o socket criado pelo
+servidor a um endereço de rede específico. Esse processo define
+em qual endereço IP e porta o servidor irá escutar conexões.
+</p>
+
+<p>
+Neste projeto o servidor utiliza o endereço local
+<code>127.0.0.1</code> e a porta <code>8080</code>, permitindo
+acesso através do navegador em <code>localhost:8080</code>.
+</p>
+
+
+<h3 id="listenSocket">listenSocket()</h3>
+
+<p>
+A função <strong>listenSocket()</strong> coloca o socket do servidor
+em modo de escuta. Isso indica ao sistema operacional que o programa
+está preparado para receber novas conexões.
+</p>
+
+<p>
+Enquanto estiver nesse estado, o servidor mantém uma fila de conexões
+pendentes que poderão ser aceitas posteriormente pelo processo principal.
+</p>
+
+
+<h3 id="receivedMessage">receivedMessage()</h3>
+
+<p>
+A função <strong>receivedMessage()</strong> recebe os dados enviados
+pelo cliente utilizando a função <code>recv()</code>. Esses dados
+correspondem à requisição HTTP feita pelo navegador.
+</p>
+
+<p>
+A partir da primeira linha da requisição, o servidor extrai o caminho
+solicitado e o utiliza para decidir qual resposta deve ser gerada.
+</p>
+
+
+<h3 id="pathRequest">pathRequest()</h3>
+
+<p>
+A função <strong>pathRequest()</strong> implementa um sistema simples
+de roteamento para o servidor. Ela compara o caminho solicitado pelo
+cliente com as rotas registradas na aplicação.
+</p>
+
+<p>
+Quando uma rota correspondente é encontrada, o handler associado
+é executado e responsável por gerar a resposta HTTP enviada ao cliente.
+</p>
+
+
+<h2 id="codigo">Código</h2>
+
+<p>
+O código completo do projeto pode ser encontrado no repositório
+disponível no GitHub:
+</p>
+
+<p>
+<a href="https://github.com/jgouvea7/c-http-server" target="_blank">
+github.com/jgouvea7/c-http-server
+</a>
+</p>
+
+</div>
+
+</body>
+</html>

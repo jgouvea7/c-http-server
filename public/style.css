@@ -1,0 +1,83 @@
+/* Index */
+
+body {
+    font-family: "Times New Roman", Times, serif;
+    background: white;
+    margin: 0;
+}
+
+.container {
+    width: 99%;
+    margin: 40px auto;
+}
+
+.title {
+    text-align: center;
+    font-size: 32px;
+}
+
+.info {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+h2 {
+    font-size: 30px;
+    margin-top: 30px;
+}
+
+.menu {
+    margin-bottom: 30px;
+}
+
+.menu li {
+    margin: 4px 0;
+}
+
+h3 {
+    font-size: 21px;
+    margin-top: 20px;
+}
+
+p {
+    font-size: 16px;
+}
+
+a {
+    color: blue;
+}
+
+a:visited {
+    color: purple;
+}
+
+
+
+
+
+/* Not Found */
+
+.container-notfound {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    text-align: center;
+}
+
+.container-notfound h1 {
+    font-size: 140px;
+    margin: 0;
+}
+
+.container-notfound p {
+    font-size: 45px;
+    margin: 0;
+}
+
+.container-notfound a {
+    margin-top: 25px;
+    margin: 15px;
+    color: blue;
+}

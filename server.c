@@ -1,9 +1,20 @@
 #include <winsock2.h>
 #include <ws2tcpip.h>
+#include <sys/time.h>
+#include <sys/types.h>
 #include <stdio.h>
+#include <unistd.h>
 #include "router.h"
 
 #define DEFAULT_BUFLEN 512
+
+void *get_in_addr(struct sockaddr *sa) {
+    if (sa->sa_family == AF_INET) {
+        return &(((struct sockaddr_in*)sa)->sin_addr);
+    }
+
+    return &(((struct sockaddr_in6*)sa)->sin6_addr);
+}
 
 int startSocket() {
     int wVersionRequested = MAKEWORD(2, 2);
@@ -53,17 +64,6 @@ int listenSocket(int socket) {
     return 0;
 }
 
-int acceptSocket(int socket) {
-
-    int accept_socket = accept(socket, NULL, NULL);
-    if(accept_socket == INVALID_SOCKET) {
-        printf("Error: Accept failed\n");
-        WSACleanup();
-    }
-
-    return accept_socket;
-}
-
 char* receivedMessage(int socket) {
     char buffer[DEFAULT_BUFLEN], *method, *path;
     int bufferlen = DEFAULT_BUFLEN;
@@ -79,27 +79,70 @@ char* receivedMessage(int socket) {
     return path;
 }
 
-void path_request(char *path, int socket) {
+void pathRequest(char *path, int socket) {
     for (int i = 0; i < num_routes; i ++) {
         if (strcmp(path, routes[i].path) == 0) {
             routes[i].handler(socket);
             return;
-        }
+        } 
+        
     }
-    printf("404 Not Found\n");
+    routes[2].handler(socket);
 }
 
 
+
 int main() {
+    fd_set master;
+    fd_set read_fds;
+    socklen_t addrlen;
+    struct sockaddr_storage remoteaddr;
     int SOCKET_SERVER, SOCKET_ACCEPT;
+    int fdmax, newfd, nbytes;
+    char buf[256];
     char *PATH;
+
     SOCKET_SERVER = startSocket();
     startBind(SOCKET_SERVER);
     listenSocket(SOCKET_SERVER);
-    while (SOCKET_ACCEPT = acceptSocket(SOCKET_SERVER)){
-        PATH = receivedMessage(SOCKET_ACCEPT);
-        path_request(PATH, SOCKET_ACCEPT);
+
+    fdmax = SOCKET_SERVER;
+    FD_ZERO(&master);
+    FD_ZERO(&read_fds);
+    FD_SET(SOCKET_SERVER, &master);
+
+    while (TRUE){
+        read_fds = master;
+        
+        select(fdmax+1, &read_fds, NULL, NULL, NULL);
+
+        for(int i = 0; i <= fdmax; i++) {
+
+            if(FD_ISSET(i, &read_fds)) {
+                if(i == SOCKET_SERVER) {
+                    newfd = accept(SOCKET_SERVER, (struct sockaddr *)&remoteaddr, &addrlen);
+
+                    if (newfd == -1) {
+                        perror("accept");
+                        continue;
+                    }
+
+                    FD_SET(newfd, &master);
+
+                    if(newfd > fdmax) 
+                        fdmax = newfd;
+                    
+                } else {
+                    PATH = receivedMessage(i);
+
+                    if(PATH <= 0) {
+                        closesocket(i);
+                        FD_CLR(i, &master);
+                    } else {
+                        pathRequest(PATH, i);
+                    }
+                }
+            }
+        }
     }
-    
-    return 0;
 }

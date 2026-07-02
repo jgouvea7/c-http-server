@@ -6,6 +6,7 @@ This project was built to understand how web servers work at a low level, includ
 ## Features
 
 - TCP server using Winsock
+- Event loop with `select()` for multiple connections
 - Accepts HTTP connections
 - Parses basic HTTP requests
 - Simple router for handling different paths
@@ -15,8 +16,8 @@ This project was built to understand how web servers work at a low level, includ
 
 | Route | Description |
 |------|-------------|
-| `/` | Returns "BLEEEEEEEEEEEE" |
-| `/hello` | Returns "HELLOOOOOOOOOOOOW" |
+| `/` | Serves `index.html` |
+| `/style.css` | Serves `style.css` |
 
 
 ## How It Works
@@ -51,14 +52,12 @@ Compile using **gcc**:
 Using a browser:
 ```bash
     http://localhost:8080
-    http://localhost:8080/hello
 ```
 
 Or using curl
 
 ```bash
     curl localhost:8080
-    curl localhost:8080/hello
 ```
 
 ## Purpose
