@@ -65,9 +65,14 @@ int listenSocket(int socket) {
 }
 
 char* receivedMessage(int socket) {
-    char buffer[DEFAULT_BUFLEN], *method, *path;
+    static char buffer[DEFAULT_BUFLEN + 1];
+    char *method, *path = NULL;
     int bufferlen = DEFAULT_BUFLEN;
-    char data = recv(socket, buffer, bufferlen, 0);
+
+    int nbytes = recv(socket, buffer, bufferlen, 0);
+    if (nbytes <= 0) return NULL;
+
+    buffer[nbytes] = '\0';
     printf("%s\n", buffer);
 
     char* request = strtok(buffer, "\r\n");
@@ -80,14 +85,13 @@ char* receivedMessage(int socket) {
 }
 
 void pathRequest(char *path, int socket) {
-    for (int i = 0; i < num_routes; i ++) {
+    for (int i = 0; i < num_routes; i++) {
         if (strcmp(path, routes[i].path) == 0) {
             routes[i].handler(socket);
             return;
-        } 
-        
+        }
     }
-    routes[2].handler(socket);
+    routes[num_routes - 1].handler(socket);
 }
 
 
@@ -135,11 +139,13 @@ int main() {
                 } else {
                     PATH = receivedMessage(i);
 
-                    if(PATH <= 0) {
+                    if(PATH == NULL) {
                         closesocket(i);
                         FD_CLR(i, &master);
                     } else {
                         pathRequest(PATH, i);
+                        closesocket(i);
+                        FD_CLR(i, &master);
                     }
                 }
             }

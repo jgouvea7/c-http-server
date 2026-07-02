@@ -21,13 +21,13 @@ void handle_home(int socket) {
              "HTTP/1.1 200 OK\r\n"
              "Content-Type: text/html\r\n"
              "Content-Length: %zu\r\n"
-             "Connection: close\r\n"
+             "Connection: keep-alive\r\n"
              "\r\n",
              length_body);
     
     send(socket, header, strlen(header), 0);
     send(socket, body, length_body, 0);
-    closesocket(socket);
+    free(body);
 }
 
 void handle_css(int socket) {
@@ -48,14 +48,13 @@ void handle_css(int socket) {
              "HTTP/1.1 200 OK\r\n"
              "Content-Type: text/css\r\n"
              "Content-Length: %zu\r\n"
-             "Connection: close\r\n"
+             "Connection: keep-alive\r\n"
              "\r\n",
              length_body);
 
     send(socket, header, strlen(header), 0);
     send(socket, body, length_body, 0);
 
-    closesocket(socket);
     free(body);
 }
 
@@ -77,14 +76,13 @@ void handle_error(int socket) {
              "HTTP/1.1 404 Not Found\r\n"
              "Content-Type: text/html\r\n"
              "Content-Length: %zu\r\n"
-             "Connection: close\r\n"
+             "Connection: keep-alive\r\n"
              "\r\n",
              length_body);
 
     send(socket, header, strlen(header), 0);
     send(socket, body, length_body, 0);
 
-    closesocket(socket);
     free(body);
 }
 
